@@ -66,6 +66,7 @@
         </li>
       </ul>
 
+      <SocialLinksComponent class="hidden md:flex mr-6" />
       <LangSwitcherComponent />
     </div>
     <!-- Mobile menu -->
@@ -91,6 +92,9 @@
             @click="menuOpen = false"
             >{{ $t("contacts") }}</NuxtLink
           >
+        </li>
+        <li>
+          <SocialLinksComponent class="flex" :icon-size="24" />
         </li>
       </ul>
     </transition>
@@ -122,8 +126,8 @@ const localePath = useLocalePath();
 const isActive = (path) => {
   const localized = localePath(path);
   return route.path === localized
-    ? "text-brand-pink"
-    : "text-gray-700 hover:text-brand-pink";
+    ? "text-brand-pink-dark"
+    : "text-gray-700 hover:text-brand-pink-dark";
 };
 </script>
 

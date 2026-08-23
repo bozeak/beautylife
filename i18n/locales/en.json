@@ -4,6 +4,7 @@
     "book": "Make an appointment",
     "details": "Details",
     "contactsMetaDescription":"Get in touch with Beauty Life Salon in Chișinău for appointments, questions, or more information about our beauty services. Our friendly team is ready to assist you.",
+    "homeMetaDescription": "Beauty Life Salon in Chișinău offers professional hairdressing, makeup, manicure & pedicure, skin care, body care, and massage services. Book your appointment today.",
     "swiper": {
         "slides": [
             {
@@ -23,7 +24,13 @@
     "why": {
         "heading": "Why do clients choose us?",
         "p1": "Our salon opened on 03.05.2018. From the very beginning, we assembled a strong (and experienced) and friendly team so that our clients would feel comfortable with us.",
-        "p2": "We strive to please every client so that they leave us in a great mood and want to return again. Once you visit our salon, you won't want to look for another."
+        "p2": "We strive to please every client so that they leave us in a great mood and want to return again. Once you visit our salon, you won't want to look for another.",
+        "alts": [
+            "Close-up of a soft glam makeup look with defined brows",
+            "Sleek straight blonde hairstyle, back view",
+            "Elegant curled updo hairstyle",
+            "Pastel ombré manicure"
+        ]
     },
     "services": [
         {
@@ -60,7 +67,12 @@
         "p1": "We provide quality hairdressing services and more for everyone!",
         "p2": "We believe that the client's wishes come first. Our entire team is ready to fulfill any request. As a result, most of our clients are regulars.",
         "quote": "We are responsible for the quality of services provided to you!",
-        "p3": "We strive to please every client so that they leave us in a great mood and want to return again. Once you visit our salon, you won't want to look for another."
+        "p3": "We strive to please every client so that they leave us in a great mood and want to return again. Once you visit our salon, you won't want to look for another.",
+        "alts": [
+            "Product display shelf at Beauty Life Salon with a vase of pink roses",
+            "Beauty Life Salon waiting area with green cushioned seating and plants",
+            "Illuminated makeup vanity mirror at Beauty Life Salon"
+        ]
     },
     "contactsPage": {
         "heading": "Contact Us",

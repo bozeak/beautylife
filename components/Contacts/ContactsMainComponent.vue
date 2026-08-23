@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
 </script>
 
@@ -9,7 +9,7 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
         <div class="w-full lg:w-2/3">
           <h2 class="text-3xl font-bold">{{ $t("contactsPage.heading") }}</h2>
           <div class="w-[90px] h-[3px] bg-brand-pink my-6"></div>
-          <div class="text-gray-400 mb-6">
+          <div class="text-gray-600 mb-6">
             <p>{{ $t("contactsPage.p1") }}</p>
             <p>{{ $t("contactsPage.p2") }}</p>
           </div>
@@ -56,7 +56,7 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
             <button
               type="submit"
               disabled
-              class="bg-brand-pink text-white p-2 w-2/3 lg:w-1/3 rounded-full"
+              class="bg-brand-pink-dark text-white p-2 w-2/3 lg:w-1/3 rounded-full"
             >
               {{ $t("contactsPage.form.submit") }}
             </button>
@@ -69,7 +69,7 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
               icon="mdi:map-marker"
             >
               <NuxtLink
-                class="text-gray-500 hover:text-brand-pink text-lg"
+                class="text-gray-600 hover:text-brand-pink-dark text-lg"
                 href="https://goo.gl/maps/AshaqQmxUywBMRyNA"
                 target="_blank"
                 >{{ $t("contactsPage.sidebar.addressText") }}
@@ -80,12 +80,12 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
               icon="mdi:phone"
             >
               <NuxtLink
-                class="text-gray-500 hover:text-brand-pink text-lg"
+                class="text-gray-600 hover:text-brand-pink-dark text-lg"
                 href="tel:+37322560506"
                 >022 560 506 </NuxtLink
-              ><span class="text-gray-500 text-lg pr-1">, </span>
+              ><span class="text-gray-600 text-lg pr-1">, </span>
               <NuxtLink
-                class="text-gray-500 hover:text-brand-pink text-lg"
+                class="text-gray-600 hover:text-brand-pink-dark text-lg"
                 href="tel:+37378560506"
                 >+373 785 60 506
               </NuxtLink>
@@ -95,7 +95,7 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
               icon="mdi:email-outline"
             >
               <NuxtLink
-                class="text-gray-500 hover:text-brand-pink text-lg"
+                class="text-gray-600 hover:text-brand-pink-dark text-lg"
                 href="mailto:salon@beautylife.md"
                 >salon@beautylife.md</NuxtLink
               >
@@ -104,7 +104,7 @@ import ContactsAddressBlock from "../Utils/ContactsAddressBlock.vue";
               :title="$t('contactsPage.sidebar.workingHours.heading')"
               icon="mdi:clock-time-four-outline"
             >
-              <div class="text-gray-500 text-lg">
+              <div class="text-gray-600 text-lg">
                 <p>{{ $t("contactsPage.sidebar.workingHours.l1") }}</p>
                 <p>{{ $t("contactsPage.sidebar.workingHours.l2") }}</p>
               </div>

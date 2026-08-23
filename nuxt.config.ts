@@ -30,6 +30,10 @@ export default defineNuxtConfig({
       },
     ],
   },
+  image: {
+    quality: 80,
+    format: ['webp'],
+  },
   i18n: {
     baseUrl: process.env.BASE_URL || 'https://beautylife.md',
     locales: [
