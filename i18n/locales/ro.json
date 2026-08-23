@@ -4,6 +4,7 @@
     "book": "Vreau o programare",
     "details": "Detalii",
     "contactsMetaDescription": "Contactează Salonul Beauty Life din Chișinău pentru programări, întrebări sau informații suplimentare despre serviciile noastre de frumusețe. Echipa noastră prietenoasă este gata să te ajute.",
+    "homeMetaDescription": "Beauty Life Salon din Chișinău oferă servicii profesionale de coafură, machiaj, manichiură & pedichiură, îngrijire a pielii, îngrijire corporală și masaj. Programează-te azi.",
     "swiper": {
         "slides": [
             {
@@ -23,7 +24,13 @@
     "why": {
         "heading": "De ce ne aleg clienții?",
         "p1": "Salonul nostru a fost deschis pe 03.05.2018. De la început am format o echipă puternică (cu experiență) și unită, pentru ca clienții noștri să se simtă confortabil la noi.",
-        "p2": "Ne străduim să mulțumim fiecare client, astfel încât să plece cu o dispoziție bună și cu dorința de a reveni. După ce ne veți vizita o dată, nu veți mai dori să căutați alt salon."
+        "p2": "Ne străduim să mulțumim fiecare client, astfel încât să plece cu o dispoziție bună și cu dorința de a reveni. După ce ne veți vizita o dată, nu veți mai dori să căutați alt salon.",
+        "alts": [
+            "Machiaj rafinat, cu sprâncene bine conturate",
+            "Coafură dreaptă și lucioasă, nuanță blond, vedere din spate",
+            "Coafură elegantă cu bucle, tip updo",
+            "Manichiură ombré în nuanțe pastel"
+        ]
     },
     "services": [
         {
@@ -60,7 +67,12 @@
         "p1": "Oferim servicii de coafură de calitate și nu numai, pentru toți doritorii!",
         "p2": "Credem că dorințele clientului sunt pe primul loc. Întreaga noastră echipă este pregătită să îndeplinească orice dorință. Drept urmare, majoritatea clienților noștri sunt fideli.",
         "quote": "Suntem responsabili pentru calitatea serviciilor oferite!",
-        "p3": "Ne străduim să mulțumim fiecare client, astfel încât să plece cu o dispoziție bună și cu dorința de a reveni. După ce ne veți vizita o dată, nu veți mai dori să căutați alt salon."
+        "p3": "Ne străduim să mulțumim fiecare client, astfel încât să plece cu o dispoziție bună și cu dorința de a reveni. După ce ne veți vizita o dată, nu veți mai dori să căutați alt salon.",
+        "alts": [
+            "Raft cu produse la Beauty Life Salon, cu un buchet de trandafiri roz",
+            "Zona de așteptare de la Beauty Life Salon, cu canapele verzi și plante",
+            "Oglindă de machiaj iluminată la Beauty Life Salon"
+        ]
     },
     "contactsPage": {
         "heading": "Contactează-ne",

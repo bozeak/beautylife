@@ -6,15 +6,18 @@
       class="absolute inset-0 w-full h-full object-cover z-0 object-position-mobile"
       format="webp"
       quality="80"
+      width="1536"
+      height="244"
+      sizes="100vw sm:100vw"
       aria-hidden="true"
       priority
     />
     <div class="container md:mx-auto mx-4 relative z-10 flex items-center h-full">
-      <h2
+      <h1
         class="text-3xl md:text-4xl md:mx-4 font-bold px-6 py-4 bg-white bg-opacity-45 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-500 ease-in-out"
       >
         {{ $t("contacts") }}
-      </h2>
+      </h1>
     </div>
   </section>
 </template>

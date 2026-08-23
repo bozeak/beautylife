@@ -9,7 +9,7 @@
             <NuxtImg
               :src="img1"
               format="webp"
-              alt="Why Choose Us"
+              :alt="$t('why.alts.0')"
               width="282"
               height="282"
             />
@@ -18,7 +18,7 @@
             <NuxtImg
               :src="img2"
               format="webp"
-              alt="Why Choose Us"
+              :alt="$t('why.alts.1')"
               width="240"
               height="369"
             />
@@ -27,7 +27,7 @@
             <NuxtImg
               :src="img3"
               format="webp"
-              alt="Why Choose Us"
+              :alt="$t('why.alts.2')"
               width="259"
               height="369"
             />
@@ -36,7 +36,7 @@
             <NuxtImg
               :src="img4"
               format="webp"
-              alt="Why Choose Us"
+              :alt="$t('why.alts.3')"
               width="266"
               height="266"
             />
@@ -51,12 +51,14 @@
           <p class="text-xl mb-4 text-gray-800">
             {{ $t("why.p1") }}
           </p>
-          <p class="text-gray-500 mb-6">
+          <p class="text-gray-600 mb-6">
             {{ $t("why.p2") }}
           </p>
           <NuxtLink
-            class="px-6 py-3 mt-6 border border-brand-pink rounded-2xl hover:bg-brand-pink hover:text-white transition-colors font-semibold"
-            href="https://fb.com/salonbl"
+            class="px-6 py-3 mt-6 border border-brand-pink rounded-2xl hover:bg-brand-pink-dark hover:text-white transition-colors font-semibold"
+            href="https://www.facebook.com/SalonBL/"
+            target="_blank"
+            rel="noopener noreferrer"
             >{{ $t("details") }}</NuxtLink
           >
         </div>

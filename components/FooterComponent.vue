@@ -27,6 +27,7 @@
         </li>
       </ul>
     </div>
+    <SocialLinksComponent class="flex mt-6 md:mt-0" />
   </footer>
 </template>
 
@@ -40,7 +41,7 @@ const localePath = useLocalePath();
 const isActive = (path) => {
   const localized = localePath(path);
   return route.path === localized
-    ? "text-brand-pink"
-    : "text-gray-700 hover:text-brand-pink";
+    ? "text-brand-pink-dark"
+    : "text-gray-700 hover:text-brand-pink-dark";
 };
 </script>

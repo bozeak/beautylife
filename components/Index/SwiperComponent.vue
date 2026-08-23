@@ -17,10 +17,12 @@
             :src="src"
             format="webp"
             class="object-cover w-full h-full"
-            :alt="`swiper.slides.${i}.heading`"
+            :alt="$t(`swiper.slides.${i}.heading`)"
             :width="1920"
             :height="720"
+            sizes="100vw sm:100vw"
             :loading="i === 0 ? 'eager' : 'lazy'"
+            :priority="i === 0"
           />
           <div class="absolute inset-0 flex items-center justify-left container mx-auto">
             <transition name="slide-up" mode="out-in" duration="3000">
@@ -29,16 +31,16 @@
                 :key="currentIndex === i ? $t(`swiper.slides.${i}.text`) : ''"
                 class="lg:w-3/5 mx-3 w-full px-6 py-4 bg-white bg-opacity-45 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-500 ease-in-out h-auto"
               >
-                <h2 class="text-2xl md:text-4xl font-bold mb-4">
+                <h1 class="text-2xl md:text-4xl font-bold mb-4">
                   {{ $t(`swiper.slides.${i}.heading`) }}
-                </h2>
+                </h1>
                 <p class="mb-4 hidden md:block text-gray-600">
                   {{ $t(`swiper.slides.${i}.text`) }}
                 </p>
                 <div class="mb-4 mt-12">
                   <NuxtLink
                     :to="localePath('/contacts')"
-                    class="px-6 py-3 mt-6 border border-brand-pink rounded-2xl hover:bg-brand-pink hover:text-white transition-colors font-semibold"
+                    class="px-6 py-3 mt-6 border border-brand-pink rounded-2xl hover:bg-brand-pink-dark hover:text-white transition-colors font-semibold"
                     >{{ $t("book") }}</NuxtLink
                   >
                 </div>

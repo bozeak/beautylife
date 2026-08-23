@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Compact the cookie consent banner on small screens: the module's own
+   defaults stack the buttons full-width, one per row, which combined with
+   the banner copy ends up covering roughly half the viewport. Keep the
+   buttons in a wrapped row and tighten spacing/typography instead. */
+@media (max-width: 768px) {
+  .cookieControl__Bar {
+    max-height: 80vh;
+    overflow-y: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .cookieControl__Bar h2 {
+    font-size: 17px;
+  }
+  .cookieControl__Bar p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .cookieControl__BarButtons {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cookieControl__BarButtons button {
+    width: auto !important;
+    flex: 1 1 auto;
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+  }
+}
