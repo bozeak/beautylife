@@ -1,4 +1,4 @@
 User-Agent: *
 Disallow:
 
-Sitemap: https://beautylife.md/sitemap.xml
+Sitemap: https://beautylife.md/sitemap_index.xml
