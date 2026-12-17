@@ -1,0 +1,62 @@
+name: CI
+
+# Checks every pull request into staging/main. Nothing here touches a server.
+on:
+  pull_request:
+    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, build, verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generate the static site
+        run: npm run generate
+
+      - name: Verify the build
+        run: npm run verify
+
+      - name: Shell script lint
+        run: shellcheck --severity=warning scripts/smoke-test.sh deploy/bin/test-deploy-gate.sh deploy/bin/test-nginx.sh deploy/bin/test-ssh-gate.sh
+
+      - name: Workflow lint
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest -ignore SC2029
+
+      - name: deploy-gate tests
+        run: bash deploy/bin/test-deploy-gate.sh
+
+      - name: nginx config + gate + smoke test (Docker)
+        run: bash deploy/bin/test-nginx.sh
+
+      - name: Restricted deploy key vs a real sshd (Docker)
+        run: bash deploy/bin/test-ssh-gate.sh
+
+      - name: Keep the build for debugging when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-build
+          path: .output/public
+          retention-days: 3
+          if-no-files-found: ignore

@@ -1,0 +1,251 @@
+name: Deploy
+
+# push to `staging` → staging.beautylife.md
+# push to `main`    → beautylife.md  (+ version tag and GitHub Release)
+#
+# The site is built here (Node from .nvmrc), uploaded to the server as an
+# immutable release, activated with an atomic symlink swap, smoke-tested, and
+# rolled back automatically if the smoke test fails. See docs/DEPLOYMENT.md.
+#
+# The deploy job stays inert (and green) until the `staging` / `production`
+# GitHub Environments contain DEPLOY_SSH_KEY and friends.
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash # = bash -eo pipefail (the implicit default has no pipefail)
+
+# One deploy per environment at a time; never cancel one that is in flight.
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      env: ${{ steps.vars.outputs.env }}
+      base_url: ${{ steps.vars.outputs.base_url }}
+      release_id: ${{ steps.vars.outputs.release_id }}
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags, to number today's release
+
+      - id: vars
+        run: |
+          case "$GITHUB_REF_NAME" in
+            main)    env=production; base_url=https://beautylife.md ;;
+            staging) env=staging;    base_url=https://staging.beautylife.md ;;
+            *) echo "::error::Deploys are only defined for the main and staging branches"; exit 1 ;;
+          esac
+          release_id="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          tag=""
+          if [ "$env" = production ]; then
+            day="$(date -u +%Y.%m.%d)"
+            n="$(git tag -l "v${day}.*" | wc -l | tr -d ' ')"
+            tag="v${day}.$((n + 1))"
+          fi
+          {
+            echo "env=$env"
+            echo "base_url=$base_url"
+            echo "release_id=$release_id"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          echo "### Deploying \`${GITHUB_SHA::7}\` to **$env** (release \`$release_id\`${tag:+, tag \`$tag\`})" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEPLOY_ENV: ${{ needs.prepare.outputs.env }}
+      BASE_URL: ${{ needs.prepare.outputs.base_url }}
+      RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Generate the static site
+        env:
+          # Public IDs (not secrets). Set them under Settings → Secrets and variables → Actions → Variables.
+          ADS_ID: ${{ vars.GOOGLE_ADS_ID }}
+          ADS_LABEL: ${{ vars.GOOGLE_ADS_LEAD_LABEL }}
+          PIXEL_ID: ${{ vars.META_PIXEL_ID }}
+        run: |
+          if [ "$DEPLOY_ENV" = staging ]; then
+            export NUXT_PUBLIC_GA_ID=""              # no analytics or ads on staging
+          else
+            [ -n "$ADS_ID" ]   && export NUXT_PUBLIC_GOOGLE_ADS_ID="$ADS_ID"
+            [ -n "$ADS_LABEL" ] && export NUXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL="$ADS_LABEL"
+            [ -n "$PIXEL_ID" ] && export NUXT_PUBLIC_META_PIXEL_ID="$PIXEL_ID"
+          fi
+          npm run generate
+
+      - name: Staging must never be indexed
+        if: env.DEPLOY_ENV == 'staging'
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > .output/public/robots.txt
+
+      - name: Write version.json
+        run: |
+          jq -n \
+            --arg sha "$GITHUB_SHA" \
+            --arg env "$DEPLOY_ENV" \
+            --arg releaseId "$RELEASE_ID" \
+            --arg tag "$TAG" \
+            --arg ref "$GITHUB_REF_NAME" \
+            --arg builtAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{sha: $sha, env: $env, releaseId: $releaseId, tag: $tag, ref: $ref, builtAt: $builtAt, run: $run}' \
+            > .output/public/version.json
+          cat .output/public/version.json
+
+      - name: Verify the build
+        run: npm run verify
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ needs.prepare.outputs.release_id }}
+          path: .output/public
+          retention-days: 14
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ needs.prepare.outputs.env }}
+      url: ${{ needs.prepare.outputs.base_url }}
+    outputs:
+      deployed: ${{ steps.done.outputs.deployed }}
+    env:
+      DEPLOY_ENV: ${{ needs.prepare.outputs.env }}
+      BASE_URL: ${{ needs.prepare.outputs.base_url }}
+      RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is deployment configured for this environment?
+        id: check
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] && [ -n "$DEPLOY_SSH_KEY" ] && [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Build verified, but nothing was deployed: the '$DEPLOY_ENV' environment has no DEPLOY_HOST / DEPLOY_USER / DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS secrets yet (see docs/DEPLOYMENT.md)."
+          fi
+
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          name: site-${{ needs.prepare.outputs.release_id }}
+          path: site
+
+      - uses: ./.github/actions/ssh-gate
+        if: steps.check.outputs.enabled == 'true'
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          port: ${{ secrets.DEPLOY_PORT }}
+
+      - name: Upload the release
+        if: steps.check.outputs.enabled == 'true'
+        run: tar -czf - -C site . | ssh gate "upload $DEPLOY_ENV $RELEASE_ID"
+
+      - name: Activate (atomic symlink swap)
+        id: activate
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          out="$(ssh gate "activate $DEPLOY_ENV $RELEASE_ID")"
+          echo "$out"
+          echo "previous=${out##*previous=}" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke test
+        id: smoke
+        if: steps.check.outputs.enabled == 'true'
+        env:
+          SMOKE_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+        run: bash scripts/smoke-test.sh "$BASE_URL" "$RELEASE_ID"
+
+      - name: Roll back to the previous release
+        if: failure() && steps.smoke.outcome == 'failure' && steps.activate.outputs.previous != 'none'
+        env:
+          PREVIOUS: ${{ steps.activate.outputs.previous }}
+        run: |
+          echo "::error::Smoke test failed; restoring release $PREVIOUS"
+          ssh gate "activate $DEPLOY_ENV $PREVIOUS"
+
+      - name: Prune old releases
+        if: steps.check.outputs.enabled == 'true'
+        run: ssh gate "prune $DEPLOY_ENV"
+
+      - name: Purge the Cloudflare cache
+        if: steps.check.outputs.enabled == 'true' && env.DEPLOY_ENV == 'production'
+        env:
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_ZONE_ID" ] || [ -z "$CF_API_TOKEN" ]; then
+            echo "Cloudflare purge not configured (CF_ZONE_ID / CF_API_TOKEN); skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'
+
+      - name: Mark as deployed
+        id: done
+        if: steps.check.outputs.enabled == 'true'
+        run: echo "deployed=true" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Tag and release
+    needs: [prepare, deploy]
+    if: needs.prepare.outputs.env == 'production' && needs.deploy.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists; nothing to do."
+            exit 0
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes --latest

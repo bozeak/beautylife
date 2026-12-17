@@ -1,0 +1,102 @@
+name: Rollback
+
+# Repoints an environment to an earlier release that is still on the server
+# (the last 5 are kept). Instant: it only swaps the `current` symlink.
+# Run it from Actions → Rollback → "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to roll back
+        type: choice
+        options: [production, staging]
+        required: true
+      release:
+        description: 'Release id to activate (e.g. 20261217153045-1a2b3c4), or "previous"'
+        required: true
+        default: previous
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+# Same lock as the deploys of that environment, so a rollback never races one.
+concurrency:
+  group: deploy-${{ inputs.environment == 'production' && 'main' || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'production' && 'https://beautylife.md' || 'https://staging.beautylife.md' }}
+    env:
+      DEPLOY_ENV: ${{ inputs.environment }}
+      REQUESTED: ${{ inputs.release }}
+      BASE_URL: ${{ inputs.environment == 'production' && 'https://beautylife.md' || 'https://staging.beautylife.md' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check configuration
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "::error::The '$DEPLOY_ENV' environment has no deploy secrets configured (see docs/DEPLOYMENT.md)."
+            exit 1
+          fi
+
+      - uses: ./.github/actions/ssh-gate
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          port: ${{ secrets.DEPLOY_PORT }}
+
+      - name: Choose the target release
+        id: target
+        run: |
+          if [ "$REQUESTED" = previous ]; then
+            target="$(ssh gate "previous $DEPLOY_ENV")"
+          else
+            target="$REQUESTED"
+          fi
+          if ! [[ "$target" =~ ^[0-9]{14}-[0-9a-f]{7,40}$ ]]; then
+            echo "::error::'$target' is not a valid release id"
+            exit 1
+          fi
+          echo "Live now:  $(ssh gate "current $DEPLOY_ENV")"
+          echo "Rolling to: $target"
+          echo "release=$target" >> "$GITHUB_OUTPUT"
+          echo "Available releases:" && ssh gate "list $DEPLOY_ENV"
+
+      - name: Activate
+        env:
+          TARGET: ${{ steps.target.outputs.release }}
+        run: ssh gate "activate $DEPLOY_ENV $TARGET"
+
+      - name: Smoke test
+        env:
+          TARGET: ${{ steps.target.outputs.release }}
+          SMOKE_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+        run: bash scripts/smoke-test.sh "$BASE_URL" "$TARGET"
+
+      - name: Purge the Cloudflare cache
+        if: env.DEPLOY_ENV == 'production'
+        env:
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_ZONE_ID" ] || [ -z "$CF_API_TOKEN" ]; then
+            echo "Cloudflare purge not configured; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CF_API_TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}'

@@ -1,0 +1,19 @@
+# The beautylife.md block of the shared ~/caddy_proxy/Caddyfile (it also holds other projects).
+#
+# Caddy only terminates TLS and compresses; everything site-specific (www redirect,
+# basic auth on staging, headers, caching, real 404s) lives in nginx — see
+# deploy/nginx/default.conf — so deploys and site changes never need a Caddy change.
+#
+# Replace the existing `beautylife.md, www.beautylife.md { … }` block with this one.
+# The old block also forced `immutable, max-age=1y` on every .jpg/.png/.svg/.js/.css,
+# which is wrong for non-hashed files (images, logo, og-image); nginx now sets
+# Cache-Control per path, so that rule is dropped.
+beautylife.md, www.beautylife.md, staging.beautylife.md {
+	encode gzip zstd
+
+	reverse_proxy beautylife_site:8001 {
+		header_up Host {host}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-Host {host}
+	}
+}
