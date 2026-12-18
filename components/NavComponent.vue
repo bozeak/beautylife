@@ -58,6 +58,14 @@
         </li>
         <li>
           <NuxtLink
+            :to="localePath('preturi')"
+            class="uppercase font-semibold transition-colors"
+            :class="isActive('preturi')"
+            >{{ $t("prices") }}</NuxtLink
+          >
+        </li>
+        <li>
+          <NuxtLink
             :to="localePath('/contacts')"
             class="uppercase font-semibold transition-colors"
             :class="isActive('/contacts')"
@@ -82,6 +90,15 @@
             :class="isActive('/')"
             @click="menuOpen = false"
             >{{ $t("main") }}</NuxtLink
+          >
+        </li>
+        <li>
+          <NuxtLink
+            :to="localePath('preturi')"
+            class="uppercase font-semibold transition-colors block"
+            :class="isActive('preturi')"
+            @click="menuOpen = false"
+            >{{ $t("prices") }}</NuxtLink
           >
         </li>
         <li>

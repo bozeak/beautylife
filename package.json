@@ -7,7 +7,9 @@
     "dev": "nuxt dev --host",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "verify": "node scripts/verify-build.mjs"
   },
   "dependencies": {
     "@nuxt/eslint": "^1.4.0",
@@ -26,5 +28,8 @@
     "@dargmuesli/nuxt-cookie-control": "^9.0.3",
     "@nuxtjs/sitemap": "^7.2.10",
     "@nuxtjs/tailwindcss": "^6.14.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

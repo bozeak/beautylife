@@ -16,11 +16,17 @@
       <h1
         class="text-3xl md:text-4xl md:mx-4 font-bold px-6 py-4 bg-white bg-opacity-45 rounded-2xl shadow-lg backdrop-blur-sm transition-all duration-500 ease-in-out"
       >
-        {{ $t("contacts") }}
+        {{ title || $t("contacts") }}
       </h1>
     </div>
   </section>
 </template>
+
+<script setup>
+defineProps({
+  title: { type: String, default: "" },
+});
+</script>
 
 <style scoped>
 .object-position-mobile {
