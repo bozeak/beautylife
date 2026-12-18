@@ -4,11 +4,13 @@ import BreadCrumbsComponent from "~/components/Contacts/BreadCrumbsComponent.vue
 import BookingFormComponent from "~/components/Utils/BookingFormComponent.vue";
 import { useLocalePath } from "#i18n";
 
-defineI18nRoute({
-  paths: {
-    ro: "/servicii/[slug]",
-    ru: "/uslugi/[slug]",
-    en: "/services/[slug]",
+definePageMeta({
+  i18n: {
+    paths: {
+      ro: "/servicii/[slug]",
+      ru: "/uslugi/[slug]",
+      en: "/services/[slug]",
+    },
   },
 });
 
