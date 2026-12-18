@@ -130,5 +130,7 @@ useHead(() => ({
   </main>
   <FooterComponent />
   <PostFooterComponent />
-  <CookieControl :locale="locale" />
+  <ClientOnly>
+    <CookieControl :locale="locale" />
+  </ClientOnly>
 </template>
