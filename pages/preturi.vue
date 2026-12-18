@@ -3,8 +3,10 @@ import ImageHeaderComponent from "~/components/Contacts/ImageHeaderComponent.vue
 import BreadCrumbsComponent from "~/components/Contacts/BreadCrumbsComponent.vue";
 import { useLocalePath } from "#i18n";
 
-defineI18nRoute({
-  paths: { ro: "/preturi", ru: "/ceny", en: "/prices" },
+definePageMeta({
+  i18n: {
+    paths: { ro: "/preturi", ru: "/ceny", en: "/prices" },
+  },
 });
 
 const { t } = useI18n();
