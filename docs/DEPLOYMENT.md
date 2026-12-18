@@ -76,6 +76,9 @@ Recommended branch protection (Settings → Branches): `main` and `staging` requ
 
 ## Server side
 
+Status: server setup (runbook steps 0–6) and GitHub secrets were completed on 2026-12-18;
+this document's first PR was the first deploy through the pipeline.
+
 nginx (`deploy/nginx/default.conf`) owns all site behaviour: real 404s, `www` → apex
 redirect, security headers, `Cache-Control` per path (HTML `no-cache`, `/_nuxt/*` immutable,
 images one day), staging basic auth. Caddy only terminates TLS. The CI key can run **only**
