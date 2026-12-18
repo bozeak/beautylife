@@ -2,6 +2,19 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildLlmsTxt } from './scripts/llms-txt.mjs'
+import { services } from './utils/services.js'
+
+// Service pages have a translated slug per language, so the sitemap module can't
+// pair them up by itself: give it the alternates (hreflang) from the data file.
+const servicePath = { ro: (s) => `/servicii/${s}`, ru: (s) => `/ru/uslugi/${s}`, en: (s) => `/en/services/${s}` }
+const hreflangOf = { ro: 'ro-MD', ru: 'ru-RU', en: 'en-US' }
+const serviceUrls = services.flatMap((svc) => {
+  const alternatives = [
+    ...Object.keys(servicePath).map((l) => ({ hreflang: hreflangOf[l], href: servicePath[l](svc.slugs[l]) })),
+    { hreflang: 'x-default', href: servicePath.ro(svc.slugs.ro) },
+  ]
+  return Object.keys(servicePath).map((l) => ({ loc: servicePath[l](svc.slugs[l]), alternatives }))
+})
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-05-15",
@@ -31,24 +44,14 @@ export default defineNuxtConfig({
   nitro: {
     prerender: {
       // Pages are also discovered by the crawler through links; listing them
-      // makes sure none is missed. Keep in sync with utils/services.js.
+      // makes sure none is missed (service URLs come from utils/services.js).
       routes: [
         '/preturi', '/ru/ceny', '/en/prices',
-        ...[
-          'tuns-coafat-chisinau', 'machiaj-chisinau', 'manichiura-pedichiura-chisinau',
-          'cosmetolog-chisinau', 'ingrijire-corporala-chisinau', 'masaj-chisinau',
-        ].map((s) => `/servicii/${s}`),
-        ...[
-          'strizhka-ukladka-kishinev', 'makiyazh-kishinev', 'manikyur-pedikyur-kishinev',
-          'kosmetolog-kishinev', 'uhod-za-telom-kishinev', 'massazh-kishinev',
-        ].map((s) => `/ru/uslugi/${s}`),
-        ...[
-          'haircut-styling-chisinau', 'makeup-chisinau', 'manicure-pedicure-chisinau',
-          'cosmetologist-chisinau', 'body-care-chisinau', 'massage-chisinau',
-        ].map((s) => `/en/services/${s}`),
+        ...serviceUrls.map((u) => u.loc),
       ],
     },
   },
+  sitemap: { urls: serviceUrls },
   modules: [
     "@nuxt/eslint",
     "@nuxt/image",
