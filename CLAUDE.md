@@ -4,30 +4,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Beauty Life Salon — a marketing/brochure site (Nuxt 3) for a beauty salon in Chișinău, Moldova. Two pages: home (`/`) and contacts (`/contacts`), fully static content driven by i18n JSON, no backend.
+Beauty Life Salon — a marketing/brochure site (Nuxt 3, statically generated) for a beauty salon in Chișinău (Botanica), Moldova. Pages: home, prices, one page per service (6), contacts, plus a real 404 page. Content is driven by i18n JSON and two data files; no backend.
 
 ## Commands
 
-Package manager is npm (`package-lock.json` present).
+Package manager is npm (`package-lock.json` present). Node version is pinned in `.nvmrc` (22).
 
 ```bash
 npm run dev        # start dev server on http://localhost:3000 (--host, so also reachable on LAN)
 npm run build      # production build (SSR)
-npm run generate   # static site generation
+npm run generate   # static site generation → .output/public (what gets deployed)
 npm run preview    # preview a production build locally
+npm run lint       # eslint . (ignores .github, .output, .nuxt, dist, deploy)
+npm run verify     # sanity-check a generated site (scripts/verify-build.mjs); run after generate
 ```
 
-There is no `lint` script in `package.json` despite `@nuxt/eslint`/`eslint` being installed — run linting directly with `npx eslint .`. There are no tests in this repo.
+There are no unit tests for the app. The deployment tooling has its own tests (see Deployment).
 
 ## Architecture
 
-- **Nuxt 3** (Options: `app.vue` as the root shell) + **Vue 3** + **Tailwind CSS**. Plain JS throughout (`<script setup>`), with one exception: `components/Contacts/ContactsMainComponent.vue` uses `<script setup lang="ts">`.
-- **Routing**: only `pages/index.vue` and `pages/contacts.vue` exist. `router.options.strict: true` is set in `nuxt.config.ts`.
-- **i18n** (`@nuxtjs/i18n`): locales `ro` (default), `ru`, `en`, translations in `i18n/locales/{ro,ru,en}.json` (kept in parallel — same keys across all three). Default strategy (`prefix_except_default`) applies: `ro` routes have no prefix (`/`, `/contacts`), other locales are prefixed (`/ru/contacts`, `/en/contacts`). `LangSwitcherComponent.vue` uses `$switchLocalePath`; other links use `useLocalePath()`.
-- **Component layout**: `components/` is flat plus page-scoped subfolders — `Index/` (home page sections: `SwiperComponent`, `WhyChooseUsComponent`, `ServicesComponent`, `OurSalonComponent`, `MapComponent`), `Contacts/` (`ImageHeaderComponent`, `BreadCrumbsComponent`, `ContactsMainComponent`), `Utils/` (shared `ContactsAddressBlock`). Shell components (`NavComponent`, `FooterComponent`, `PostFooterComponent`, `LangSwitcherComponent`) live at the top level and are wired into `app.vue`. Nuxt's auto-import is relied on inconsistently — some pages explicitly `import ... from "~/components/..."`, others (e.g. `pages/contacts.vue` using `<ContactsMainComponent />`) rely purely on auto-import. Either works; match whichever style the file you're editing already uses.
-- **`app.vue`** owns all global `useHead()` wiring: locale `<html lang>`/hreflang via `useLocaleHead()`, the default meta/OG tags, the `BeautySalon` JSON-LD schema (address, phone, opening hours), and the GA4 (`gtag.js`) inline scripts. Per-page overrides (e.g. `pages/contacts.vue`) call their own `useHead()` for title/description on top of this.
-- **Images**: `@nuxt/image` (`<NuxtImg>`) is used throughout, generally with `format="webp"`, but there's no global `image:` config in `nuxt.config.ts` — quality/format are set ad hoc per usage (inconsistently). Static images live in `public/images/`; icons for the services grid are a custom `@nuxt/icon` collection (prefix `bl:`, sourced from `public/icons/svg/`) used alongside inline `mdi:*` icons.
-- **Styling**: Tailwind, brand color is `brand-pink` (`#ee9f9f`) defined in `tailwind.config.js`. `Swiper` (the carousel library) powers the home page hero (`Index/SwiperComponent.vue`), with its own scoped CSS for nav/pagination.
-- **Contact form** (`Contacts/ContactsMainComponent.vue`) is currently non-functional by design: `action="#"` and the submit button has `disabled` — there's no `server/api` route or handler wired up yet, so don't assume it posts anywhere.
-- **Env vars**: `nuxt.config.ts` reads `process.env.BASE_URL` for both `runtimeConfig.public.BASE_URL` and `i18n.baseUrl` (falls back to `https://beautylife.md`). `app.vue`, separately, reads `process.env.SITE_URL` directly (not via `useRuntimeConfig()`) for `og:url` and the JSON-LD image URL. These are two different env var names for what's conceptually the same site URL — `.env.dev` only defines `SITE_URL`, so `BASE_URL` currently always falls through to its hardcoded default. Keep this in mind if either is touched.
-- **Cookie consent**: `@dargmuesli/nuxt-cookie-control`, configured for the same three locales, rendered via `<CookieControl :locale="locale" />` in `app.vue`.
+- **Nuxt 3** (`app.vue` as the root shell, `error.vue` for errors) + **Vue 3** + **Tailwind CSS**. Plain JS throughout (`<script setup>`).
+- **Routing**: `pages/index.vue`, `pages/contacts.vue`, `pages/preturi.vue` (prices; `/ceny` ru, `/prices` en), `pages/servicii/[slug].vue` (service pages; `/servicii/…` ro, `/ru/uslugi/…`, `/en/services/…`) and `pages/[...slug].vue` (throws a 404 so unknown URLs are real 404s). Localized paths use `defineI18nRoute`. `router.options.strict: true` is set in `nuxt.config.ts`.
+- **i18n** (`@nuxtjs/i18n`): locales `ro` (default), `ru`, `en`, translations in `i18n/locales/{ro,ru,en}.json` (kept in parallel — same keys across all three). `prefix_except_default`: `ro` has no prefix, `/ru/…` and `/en/…` do. Links use `useLocalePath()`; route names are `preturi` and `servicii-slug`. `LangSwitcherComponent.vue` resolves service slugs itself (the page registers its translated slugs with `useSetI18nParams` only after the switcher has rendered).
+- **Single sources of truth**: `utils/salon.js` (address, phones, hours, social, maps/review links, rating — auto-imported; fields marked `TODO(salon)` need real values) and `utils/services.js` (6 services, per-locale slugs, price lists; `from: null` renders "on request"). Service names/texts are in the locale files under `services`, `servicePages.<id>`, `priceItems`. `composables/useServices.js` wraps them for components. They feed the JSON-LD, the hero info strip, footer, contacts page, `llms.txt` and prerender routes — change data there, not in templates.
+- **`app.vue`** owns global `useHead()`: `<html lang>`, hreflang/canonical/`og:url` from `useLocaleHead()` (skipped on service pages, which emit their own via `useSetI18nParams`), default meta/OG/Twitter tags, and the `BeautySalon` JSON-LD (incl. `ReserveAction`). Pages add their own title/description/OG; service pages add `Service` + `FAQPage` + `BreadcrumbList` JSON-LD (`composables/useBreadcrumbs.js`).
+- **Components**: `components/Index/` (home sections incl. `HeroInfoComponent`), `components/Contacts/` (`ImageHeader`, `BreadCrumbs` — accepts an `items` prop, `ContactsMain`), `components/Utils/` (`BookingFormComponent`, `ContactsAddressBlock`), shell components at the top level. Match the import style (explicit vs auto-import) of the file you edit.
+- **Booking form** (`Utils/BookingFormComponent.vue`, used on `/contacts#programare` and every service page): no backend. It builds a localized message and opens WhatsApp/Viber (`salonMessengerLinks` in `utils/salon.js`); time slots come from the salon hours. Anti-bot protection is intentionally absent: nothing is posted anywhere.
+- **Tracking & consent**: `plugins/analytics.client.js` loads GA4 / Google Ads / Meta Pixel only after consent (`@dargmuesli/nuxt-cookie-control`; cookie ids `analytics` and `marketing` are declared in `nuxt.config.ts`). IDs come from `runtimeConfig.public` (`gaId`, `googleAdsId`, `googleAdsLeadLabel`, `metaPixelId`; override with `NUXT_PUBLIC_*` env vars at build time). `trackLead()` (`composables/useTrack.js`) records calls, WhatsApp/Viber clicks and bookings.
+- **`/llms.txt`**: written into the output by a Nitro hook in `nuxt.config.ts` (`scripts/llms-txt.mjs`) from the same data files. It is *not* a prerendered route — that breaks `@nuxtjs/sitemap`.
+- **Env vars**: `BASE_URL` (default `https://beautylife.md`) drives `runtimeConfig.public.BASE_URL`, `i18n.baseUrl`, canonical/OG URLs, the sitemap and `llms.txt`; the deploy workflow sets it per environment. `SITE_URL` is no longer used.
+- **Images**: `@nuxt/image` (`<NuxtImg>`), global webp/quality defaults in `nuxt.config.ts`; static images in `public/images/`; services icons are a custom `@nuxt/icon` collection (prefix `bl:`, `public/icons/svg/`) used with `mdi:*` icons.
+- **Styling**: Tailwind; brand colors `brand-pink` (`#ee9f9f`, decorative) and `brand-pink-dark` (`#a8243a`, for text/buttons — passes contrast). `assets/css/tailwind.css` also holds the `.select-arrow` class for custom dropdown arrows. `Swiper` powers the home hero.
+
+## Deployment
+
+Merge to `staging` → staging.beautylife.md; merge to `main` → beautylife.md (plus an automatic `vYYYY.MM.DD.N` tag and GitHub Release). GitHub Actions builds the site (never the server), uploads it as an immutable release, swaps a symlink atomically, smoke-tests it and rolls back on failure. Full guide: `docs/DEPLOYMENT.md`; one-time server setup: `deploy/README.md`.
+
+- `.github/workflows/{ci,deploy,rollback}.yml`, composite action `.github/actions/ssh-gate`.
+- `deploy/` is the source of truth for the VPS: `nginx/default.conf` (real 404s, headers, caching, staging auth), `caddy/beautylife.caddy`, `compose.yml`, `bin/deploy-gate` (the only command the CI SSH key may run).
+- Tests for the tooling (need Docker for the last two): `bash deploy/bin/test-deploy-gate.sh`, `bash deploy/bin/test-nginx.sh`, `bash deploy/bin/test-ssh-gate.sh`; `scripts/smoke-test.sh <url>` checks a live site.
+- Hosting: Cloudflare → Caddy (shared with other projects) → nginx container. The VPS config is edited in place (single-file bind mounts) and Caddy is only ever *reloaded*. Don't change the server without the user's explicit OK.

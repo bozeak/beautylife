@@ -19,6 +19,14 @@
         </li>
         <li>
           <nuxt-link
+            :to="localePath('preturi')"
+            class="uppercase font-semibold transition-colors"
+            :class="isActive('preturi')"
+            >{{ $t("prices") }}</nuxt-link
+          >
+        </li>
+        <li>
+          <nuxt-link
             :to="localePath('/contacts')"
             class="uppercase font-semibold transition-colors"
             :class="isActive('/contacts')"

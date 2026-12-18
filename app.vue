@@ -2,29 +2,30 @@
 import FooterComponent from "./components/FooterComponent.vue";
 import PostFooterComponent from "./components/PostFooterComponent.vue";
 import { useHead, useI18n, useRuntimeConfig } from "#imports";
+import { useRouteBaseName, useLocalePath } from "#i18n";
 
 const i18nHead = useLocaleHead({ seo: { canonicalQueries: [] } });
 const { locale, t } = useI18n();
 const { public: { BASE_URL } } = useRuntimeConfig();
+const { services: catalogue, serviceName, servicePath } = useServices();
 
-const serviceCatalog = Array.from({ length: 6 }, (_, i) => ({
-  "@type": "Offer",
-  itemOffered: {
-    "@type": "Service",
-    name: t(`services.${i}.name`),
-    description: t(`services.${i}.description`),
-  },
-}));
+// Service pages register their translated slugs with useSetI18nParams, which
+// emits its own (correct) canonical/hreflang/og:url. The global head built
+// here is evaluated before that and would only add stale duplicates.
+const route = useRoute();
+const routeBaseName = useRouteBaseName();
+const localePath = useLocalePath();
+const pageOwnsLocaleSeo = computed(() => routeBaseName(route) === "servicii-slug");
 
 useHead(() => ({
   htmlAttrs: {
     lang: i18nHead.value.htmlAttrs.lang,
   },
-  link: [...(i18nHead.value.link || [])],
-  meta: [...(i18nHead.value.meta || [])],
+  link: pageOwnsLocaleSeo.value ? [] : [...(i18nHead.value.link || [])],
+  meta: pageOwnsLocaleSeo.value ? [] : [...(i18nHead.value.meta || [])],
 }));
 
-useHead({
+useHead(() => ({
   titleTemplate: (titleChunk) =>
     titleChunk ? `${titleChunk} · Beauty Life Salon` : "Beauty Life Salon",
   meta: [
@@ -32,7 +33,6 @@ useHead({
       name: "description",
       content: t("homeMetaDescription"),
     },
-    // { name: "keywords", content: t("contactsMetaKeywords") },
     { name: "theme-color", content: "#ee9f9f" },
     { name: "apple-mobile-web-app-status-bar-style", content: "#ee9f9f" },
     { name: "apple-mobile-web-app-capable", content: "yes" },
@@ -41,13 +41,13 @@ useHead({
     { name: "author", content: "Beauty Life Salon" },
     { name: "robots", content: "index, follow" },
     // Open Graph
+    { property: "og:site_name", content: "Beauty Life Salon" },
     { property: "og:title", content: "Beauty Life Salon" },
     {
       property: "og:description",
       content: t("homeMetaDescription"),
     },
     { property: "og:type", content: "website" },
-    { property: "og:url", content: BASE_URL },
     { property: "og:image", content: `${BASE_URL}/og-image.jpg` },
     // Twitter Card — most platforms that don't read Open Graph fall back to these
     { name: "twitter:card", content: "summary_large_image" },
@@ -58,71 +58,70 @@ useHead({
   link: [{ rel: "icon", type: "image/x-icon", href: "/favicon.ico" }],
   script: [
     {
+      key: "ld-salon",
       type: "application/ld+json",
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "BeautySalon",
+        "@id": `${BASE_URL}/#salon`,
         inLanguage: locale.value,
-        name: "Beauty Life Salon",
+        name: salon.name,
+        url: BASE_URL,
         image: `${BASE_URL}/og-image.jpg`,
+        logo: `${BASE_URL}/logo.svg`,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "bd. Cuza Vodă 41",
-          addressLocality: "Chișinău",
-          addressCountry: "MD",
+          streetAddress: salon.street,
+          addressLocality: salon.city,
+          addressRegion: salon.district,
+          addressCountry: salon.country,
         },
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: 46.9756922,
-          longitude: 28.8516691,
+        geo: { "@type": "GeoCoordinates", ...salon.geo },
+        hasMap: salon.mapsUrl,
+        // Machine-readable entry point to the booking form (agents / Google).
+        potentialAction: {
+          "@type": "ReserveAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${BASE_URL}${localePath("/contacts")}#programare`,
+            inLanguage: locale.value,
+            actionPlatform: [
+              "https://schema.org/DesktopWebPlatform",
+              "https://schema.org/MobileWebPlatform",
+            ],
+          },
+          result: { "@type": "Reservation", name: t("booking.heading") },
         },
-        telephone: "+373 785 60 506",
-        sameAs: [
-          "https://www.facebook.com/SalonBL/",
-          "https://www.instagram.com/beautylife_salon.md/",
-        ],
+        areaServed: { "@type": "City", name: salon.city },
+        telephone: salon.phones[1].tel,
+        email: salon.email,
+        currenciesAccepted: "MDL",
+        ...(minServicePrice() !== null && {
+          priceRange: `${t("pricesPage.from", { price: minServicePrice() })}`,
+        }),
+        sameAs: Object.values(salon.social),
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: t("servicesSection.heading"),
-          itemListElement: serviceCatalog,
+          itemListElement: catalogue.map((s) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: serviceName(s),
+              url: `${BASE_URL}${servicePath(s)}`,
+            },
+          })),
         },
-        openingHoursSpecification: [
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: [
-              "Monday",
-              "Tuesday",
-              "Wednesday",
-              "Thursday",
-              "Friday",
-              "Saturday",
-            ],
-            opens: "08:00",
-            closes: "20:00",
-          },
-          {
-            "@type": "OpeningHoursSpecification",
-            dayOfWeek: "Sunday",
-            opens: "09:00",
-            closes: "17:00",
-          },
-        ],
+        openingHoursSpecification: salon.hours.map((h) => ({
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: h.days,
+          opens: h.opens,
+          closes: h.closes,
+        })),
       }),
     },
-    {
-      src: "https://www.googletagmanager.com/gtag/js?id=G-KQBJLQW2HS",
-      async: true,
-    },
-    {
-      children: `
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-KQBJLQW2HS');
-      `,
-    },
   ],
-});
+}));
 </script>
 <template>
   <NavComponent />

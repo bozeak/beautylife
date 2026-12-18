@@ -1,0 +1,53 @@
+name: SSH access to the deploy gate
+description: >
+  Writes the CI deploy key and the pinned host key to ~/.ssh and defines the
+  host alias "gate". The key's forced command (deploy/bin/deploy-gate) only
+  accepts upload/activate/current/previous/list/prune, so `ssh gate "<command>"`
+  is the whole interface.
+
+inputs:
+  host:
+    description: Server host name or IP
+    required: true
+  user:
+    description: SSH user
+    required: true
+  key:
+    description: Private key (ed25519) of the restricted deploy key
+    required: true
+  known-hosts:
+    description: Pinned server host key line(s), as printed by ssh-keyscan
+    required: true
+  port:
+    description: SSH port
+    required: false
+    default: "22"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GATE_HOST: ${{ inputs.host }}
+        GATE_USER: ${{ inputs.user }}
+        GATE_KEY: ${{ inputs.key }}
+        GATE_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+        GATE_PORT: ${{ inputs.port }}
+      run: |
+        install -m 700 -d ~/.ssh
+        printf '%s\n' "$GATE_KEY" > ~/.ssh/deploy_key
+        chmod 600 ~/.ssh/deploy_key
+        printf '%s\n' "$GATE_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        cat > ~/.ssh/config <<EOF
+        Host gate
+          HostName $GATE_HOST
+          User $GATE_USER
+          Port ${GATE_PORT:-22}
+          IdentityFile ~/.ssh/deploy_key
+          IdentitiesOnly yes
+          StrictHostKeyChecking yes
+          BatchMode yes
+          ServerAliveInterval 15
+          ServerAliveCountMax 4
+        EOF
+        chmod 600 ~/.ssh/config

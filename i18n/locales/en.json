@@ -3,12 +3,12 @@
     "contacts": "Contacts",
     "book": "Make an appointment",
     "details": "Details",
-    "contactsMetaDescription":"Get in touch with Beauty Life Salon in Chișinău for appointments, questions, or more information about our beauty services. Our friendly team is ready to assist you.",
+    "contactsMetaDescription": "Get in touch with Beauty Life Salon in Chișinău for appointments, questions, or more information about our beauty services. Our friendly team is ready to assist you.",
     "homeMetaDescription": "Beauty Life Salon in Chișinău offers professional hairdressing, makeup, manicure & pedicure, skin care, body care, and massage services. Book your appointment today.",
     "swiper": {
         "slides": [
             {
-                "heading": "Try the Best Beauty Services",
+                "heading": "Beauty salon in Chișinău, Botanica",
                 "text": "We offer a full range of hairdressing services for men and women, brow and lash care, makeup and stylist services. Trust your beauty to professionals who truly care about your style and appearance!"
             },
             {
@@ -91,14 +91,166 @@
         },
         "sidebar": {
             "address": "Address",
-            "addressText": "Chișinău, bd. Cuza Vodă 41",
+            "addressText": "41 Cuza Vodă Blvd, Botanica, Chișinău",
             "phone": "Phone",
             "email": "Email",
             "workingHours": {
-                "heading": "Working Hours",
-                "l1": "Mon-Sat: 8:00 - 20:00",
-                "l2": "Sun: 9:00 - 17:00"
+                "heading": "Working Hours"
             }
         }
-    }
+    },
+    "prices": "Prices",
+    "homeTitle": "Beauty Salon in Chișinău, Botanica",
+    "addressFull": "41 Cuza Vodă Blvd, Botanica, Chișinău",
+    "hours": {
+        "monSat": "Mon–Sat",
+        "sun": "Sun"
+    },
+    "hero": {
+        "address": "Address",
+        "hoursToday": "Today",
+        "closedToday": "Closed today",
+        "prices": "Prices",
+        "pricesFrom": "from {price} MDL",
+        "seePrices": "See the price list",
+        "rating": "{value} ★ · {count} Google reviews",
+        "reviewsLink": "Our Google reviews",
+        "call": "Call now"
+    },
+    "booking": {
+        "heading": "Book online",
+        "intro": "Choose a service, a day and a time. The message opens pre-filled in WhatsApp or Viber: send it and we'll confirm your time as soon as possible.",
+        "service": "Service",
+        "chooseService": "Choose a service",
+        "date": "Preferred date",
+        "time": "Preferred time",
+        "chooseTime": "Choose a time",
+        "name": "Name",
+        "phone": "Phone (optional)",
+        "note": "Notes (optional)",
+        "sendWhatsapp": "Send via WhatsApp",
+        "sendViber": "Send via Viber",
+        "orCall": "Prefer to call? {phone}",
+        "closedDay": "The salon is closed on this day.",
+        "message": "Hello! I'd like to book an appointment.\nService: {service}\nDate: {date}\nTime: {time}\nName: {name}",
+        "messagePhone": "Phone: {phone}",
+        "messageNote": "Notes: {note}"
+    },
+    "servicePage": {
+        "pricesHeading": "Prices",
+        "pricesNote": "The final price depends on complexity and is confirmed when you book.",
+        "bookCta": "Book now",
+        "otherServices": "Other services at Beauty Life",
+        "where": "How to find us"
+    },
+    "servicePages": {
+        "hair": {
+            "title": "Haircut & Styling in Chișinău, Botanica",
+            "metaDescription": "Women's and men's haircuts, styling and coloring at Beauty Life Salon, 41 Cuza Vodă Blvd, Botanica, Chișinău. See prices and book online.",
+            "h1": "Haircut & styling in Chișinău",
+            "intro": [
+                "Our stylists help you choose a cut and style that suit your face and lifestyle: women's and men's haircuts, everyday and occasion styling, coloring and hair care.",
+                "Find us in Botanica, 41 Cuza Vodă Blvd. We're open every day, Sundays included."
+            ]
+        },
+        "makeup": {
+            "title": "Makeup Artist in Chișinău, Botanica",
+            "metaDescription": "Day, evening and occasion makeup, brows and lashes at Beauty Life Salon, Botanica, Chișinău. See prices and book online.",
+            "h1": "Professional makeup in Chișinău",
+            "intro": [
+                "Day, evening or special-occasion makeup with professional products. We also shape brows and lashes to complete the look.",
+                "The salon is in Botanica, 41 Cuza Vodă Blvd."
+            ]
+        },
+        "nails": {
+            "title": "Manicure & Pedicure in Chișinău, Botanica",
+            "metaDescription": "Classic manicure, gel polish manicure and pedicure at Beauty Life Salon, 41 Cuza Vodă Blvd, Botanica, Chișinău. See prices and book online.",
+            "h1": "Manicure & pedicure in Chișinău",
+            "intro": [
+                "Classic manicure, gel polish manicure and pedicure with sterilised tools and quality materials. We'll choose the shape and colour together.",
+                "Visit us in Botanica, 41 Cuza Vodă Blvd. Book online for a time that suits you."
+            ]
+        },
+        "skin": {
+            "title": "Cosmetologist in Chișinău, Botanica: Facial Care",
+            "metaDescription": "Facial cleansing and skin care treatments with a cosmetologist at Beauty Life Salon, Botanica, Chișinău. See prices and book online.",
+            "h1": "Cosmetologist in Chișinău: skin care",
+            "intro": [
+                "Our cosmetologist assesses your skin type and recommends the right treatment: facial cleansing, hydration and care treatments for healthy skin.",
+                "The cosmetology room is inside Beauty Life Salon in Botanica, 41 Cuza Vodă Blvd."
+            ]
+        },
+        "body": {
+            "title": "Body Care in Chișinău, Botanica",
+            "metaDescription": "Body care treatments and wraps at Beauty Life Salon, Botanica, Chișinău. See prices and book online.",
+            "h1": "Body care in Chișinău",
+            "intro": [
+                "Body care treatments that hydrate and tone the skin and help you relax after a busy week.",
+                "We're in Botanica, 41 Cuza Vodă Blvd, open seven days a week."
+            ]
+        },
+        "massage": {
+            "title": "Massage in Chișinău, Botanica: Classic & Relaxing",
+            "metaDescription": "Classic, back and relaxing massage at Beauty Life Salon, 41 Cuza Vodă Blvd, Botanica, Chișinău. See prices and book online.",
+            "h1": "Massage in Chișinău",
+            "intro": [
+                "Classic, back and relaxing massage to relieve muscle tension and fatigue. Each session is adapted to your needs.",
+                "The salon is in Botanica, 41 Cuza Vodă Blvd. Book online for the day and time you prefer."
+            ]
+        }
+    },
+    "serviceFaq": {
+        "heading": "Frequently asked questions",
+        "items": [
+            {
+                "q": "Where is the salon?",
+                "a": "Beauty Life Salon is in Chișinău, Botanica district, 41 Cuza Vodă Blvd."
+            },
+            {
+                "q": "How do I book {service}?",
+                "a": "Fill in the booking form on this page and send it via WhatsApp or Viber, or call us at 022 560 506."
+            },
+            {
+                "q": "How much does it cost?",
+                "a": "Starting prices are in the table above. The final price depends on complexity and we'll confirm it when you book."
+            }
+        ]
+    },
+    "priceItems": {
+        "haircutWomen": "Women's haircut",
+        "haircutMen": "Men's haircut",
+        "styling": "Styling",
+        "coloring": "Coloring",
+        "makeupDay": "Day makeup",
+        "makeupEvening": "Evening makeup",
+        "brows": "Brow shaping",
+        "lashes": "Lash lamination",
+        "manicure": "Classic manicure",
+        "manicureGel": "Gel polish manicure",
+        "pedicure": "Pedicure",
+        "facialCleansing": "Facial cleansing",
+        "facialCare": "Facial care treatment",
+        "bodyWrap": "Body wrap",
+        "bodyCare": "Body care",
+        "massageClassic": "Classic massage",
+        "massageBack": "Back massage",
+        "massageRelax": "Relaxing massage"
+    },
+    "pricesPage": {
+        "title": "Beauty Salon Prices in Chișinău",
+        "metaDescription": "Beauty Life Salon price list, Botanica, Chișinău: haircut & styling, makeup, manicure, cosmetology, body care and massage.",
+        "h1": "Prices",
+        "intro": "Starting prices for Beauty Life Salon services in Chișinău, Botanica. The final price depends on complexity and is confirmed when you book.",
+        "service": "Service",
+        "price": "Price",
+        "from": "from {price} MDL",
+        "onRequest": "on request",
+        "more": "About this service"
+    },
+    "notFound": {
+        "title": "Page not found",
+        "text": "The page you're looking for doesn't exist or has moved.",
+        "home": "Back to the home page"
+    },
+    "reviewCta": "Leave us a Google review"
 }

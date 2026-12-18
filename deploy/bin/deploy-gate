@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""deploy-gate: the only thing the CI deploy key is allowed to run on the server.
+
+Installed as a forced command in ~/.ssh/authorized_keys:
+
+    restrict,command="/home/<user>/beautylife_md/bin/deploy-gate" ssh-ed25519 AAAA… github-actions-beautylife
+
+so the key cannot open a shell, forward ports, or reach Docker. The command the
+client asked for arrives in $SSH_ORIGINAL_COMMAND and must be one of:
+
+    upload   <env> <id>    read a .tar.gz on stdin → uploads/<env>/<id>/
+    activate <env> <id>    publish uploads/<env>/<id> (or an existing release)
+                           by atomically repointing <env>/current
+    current  <env>         print the live release id
+    previous <env>         print the release just before the live one
+    list     <env>         print all release ids, newest first
+    prune    <env>         keep the newest 5 releases (+ the live one)
+
+<env> is "staging" or "production"; <id> looks like 20261217153045-1a2b3c4.
+
+Layout (nginx mounts $DEPLOY_ROOT and serves <env>/current):
+
+    sites/uploads/<env>/<id>/          not served; staging area for uploads
+    sites/<env>/releases/<id>/         immutable built sites
+    sites/<env>/current -> releases/<id>   relative symlink, swapped atomically
+
+Uploads can never touch files that are being served: they land in uploads/ and
+are only moved into releases/ by `activate`. Archives may contain only regular
+files and directories with safe relative names (no symlinks, no "..").
+Standard library only; works on Python 3.9+.
+"""
+import fcntl
+import os
+import posixpath
+import re
+import shlex
+import shutil
+import sys
+import tarfile
+import time
+
+ROOT = os.environ.get("DEPLOY_ROOT") or os.path.expanduser("~/beautylife_md/sites")
+KEEP_RELEASES = 5
+MAX_UPLOAD_BYTES = 300 * 1024 * 1024
+MAX_UNPACKED_BYTES = 600 * 1024 * 1024
+MAX_FILES = 20000
+ENVS = ("staging", "production")
+ID_RE = re.compile(r"^[0-9]{14}-[0-9a-f]{7,40}$")
+
+
+def die(message, code=2):
+    print(f"deploy-gate: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def check_env(value):
+    if value not in ENVS:
+        die(f"unknown environment {value!r} (expected one of {', '.join(ENVS)})")
+    return value
+
+
+def check_id(value):
+    if not ID_RE.match(value):
+        die(f"invalid release id {value!r}")
+    return value
+
+
+def env_dir(env):
+    return os.path.join(ROOT, env)
+
+
+def releases_dir(env):
+    return os.path.join(env_dir(env), "releases")
+
+
+def uploads_dir(env):
+    return os.path.join(ROOT, "uploads", env)
+
+
+def list_releases(env):
+    path = releases_dir(env)
+    if not os.path.isdir(path):
+        return []
+    return sorted(
+        (d for d in os.listdir(path) if ID_RE.match(d) and os.path.isdir(os.path.join(path, d))),
+        reverse=True,
+    )
+
+
+def current_id(env):
+    link = os.path.join(env_dir(env), "current")
+    if not os.path.islink(link):
+        return None
+    target = os.readlink(link)
+    name = posixpath.basename(target.rstrip("/"))
+    return name if ID_RE.match(name) else None
+
+
+class Lock:
+    """Serialise operations per environment."""
+
+    def __init__(self, env):
+        os.makedirs(env_dir(env), exist_ok=True)
+        self.handle = open(os.path.join(env_dir(env), ".lock"), "w")
+
+    def __enter__(self):
+        fcntl.flock(self.handle, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        fcntl.flock(self.handle, fcntl.LOCK_UN)
+        self.handle.close()
+
+
+def safe_name(name):
+    """Normalised relative path of an archive member, or None if unsafe."""
+    if "\x00" in name or name.startswith("/"):
+        return None
+    normal = posixpath.normpath(name)
+    if normal == ".":
+        return "."
+    if normal == ".." or normal.startswith("../") or normal.startswith("/"):
+        return None
+    return normal
+
+
+def cmd_upload(env, release):
+    os.umask(0o022)
+    target = os.path.join(uploads_dir(env), release)
+    if os.path.exists(target) or release in list_releases(env):
+        die(f"release {release} already exists")
+    os.makedirs(uploads_dir(env), exist_ok=True)
+
+    archive = os.path.join(uploads_dir(env), f"{release}.tar.gz.part")
+    staging = os.path.join(uploads_dir(env), f"{release}.unpack")
+    try:
+        # 1. receive, with a size cap
+        received = 0
+        with open(archive, "wb") as out:
+            while True:
+                chunk = sys.stdin.buffer.read(1024 * 1024)
+                if not chunk:
+                    break
+                received += len(chunk)
+                if received > MAX_UPLOAD_BYTES:
+                    die("upload too large")
+                out.write(chunk)
+        if received == 0:
+            die("empty upload")
+
+        # 2. validate every member before extracting anything
+        total = 0
+        count = 0
+        members = []
+        try:
+            with tarfile.open(archive, "r:gz") as tar:
+                for member in tar:
+                    name = safe_name(member.name)
+                    if name is None:
+                        die(f"unsafe path in archive: {member.name!r}")
+                    if not (member.isreg() or member.isdir()):
+                        die(f"only files and directories are allowed: {member.name!r}")
+                    count += 1
+                    total += max(member.size, 0)
+                    if count > MAX_FILES or total > MAX_UNPACKED_BYTES:
+                        die("archive too large")
+                    members.append(member)
+                if not any(posixpath.normpath(m.name) == "index.html" for m in members):
+                    die("archive has no index.html at its root")
+
+                # 3. extract into a fresh directory with sane permissions
+                os.makedirs(staging)
+                for member in members:
+                    member.mode = 0o755 if member.isdir() else 0o644
+                    member.uid = member.gid = 0
+                    member.uname = member.gname = ""
+                tar.extractall(staging, members=members)
+        except (tarfile.TarError, EOFError, OSError) as exc:
+            die(f"cannot read archive: {exc}")
+
+        os.rename(staging, target)
+    finally:
+        for leftover in (archive, staging):
+            if os.path.isdir(leftover):
+                shutil.rmtree(leftover, ignore_errors=True)
+            elif os.path.exists(leftover):
+                os.remove(leftover)
+    print(f"uploaded {release} ({count} files, {total} bytes)")
+
+
+def cmd_activate(env, release):
+    with Lock(env):
+        os.makedirs(releases_dir(env), exist_ok=True)
+        destination = os.path.join(releases_dir(env), release)
+        if not os.path.isdir(destination):
+            source = os.path.join(uploads_dir(env), release)
+            if not os.path.isdir(source):
+                die(f"release {release} not found (upload it first)")
+            os.rename(source, destination)
+
+        previous = current_id(env)
+        link = os.path.join(env_dir(env), "current")
+        temp = f"{link}.tmp-{os.getpid()}"
+        if os.path.lexists(temp):
+            os.remove(temp)
+        # Relative target so the link resolves inside the nginx container too.
+        os.symlink(posixpath.join("releases", release), temp)
+        os.replace(temp, link)  # atomic rename over the old symlink
+        os.utime(destination, None)
+        print(f"current={release} previous={previous or 'none'}")
+
+
+def cmd_current(env):
+    value = current_id(env)
+    if not value:
+        die("no current release", code=1)
+    print(value)
+
+
+def cmd_previous(env):
+    live = current_id(env)
+    older = [r for r in list_releases(env) if live is None or r < live]
+    if not older:
+        die("no previous release", code=1)
+    print(older[0])
+
+
+def cmd_list(env):
+    for release in list_releases(env):
+        print(release)
+
+
+def cmd_prune(env):
+    with Lock(env):
+        live = current_id(env)
+        keep = set(list_releases(env)[:KEEP_RELEASES])
+        if live:
+            keep.add(live)
+        removed = []
+        for release in list_releases(env):
+            if release not in keep:
+                shutil.rmtree(os.path.join(releases_dir(env), release))
+                removed.append(release)
+        # stale half-finished uploads
+        cutoff = time.time() - 24 * 3600
+        up = uploads_dir(env)
+        if os.path.isdir(up):
+            for entry in os.listdir(up):
+                path = os.path.join(up, entry)
+                if os.path.getmtime(path) < cutoff:
+                    shutil.rmtree(path, ignore_errors=True) if os.path.isdir(path) else os.remove(path)
+        print(f"kept {len(keep)} release(s), removed {len(removed)}")
+
+
+def main():
+    original = os.environ.get("SSH_ORIGINAL_COMMAND", "").strip()
+    if not original:
+        die("interactive sessions are not allowed")
+    try:
+        words = shlex.split(original)
+    except ValueError:
+        die("could not parse command")
+    command, args = words[0], words[1:]
+
+    one_env = {"current": cmd_current, "previous": cmd_previous, "list": cmd_list, "prune": cmd_prune}
+    with_id = {"upload": cmd_upload, "activate": cmd_activate}
+
+    if command in one_env and len(args) == 1:
+        one_env[command](check_env(args[0]))
+    elif command in with_id and len(args) == 2:
+        with_id[command](check_env(args[0]), check_id(args[1]))
+    else:
+        die(f"unknown command or wrong arguments: {command!r}")
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,7 @@
     "swiper": {
         "slides": [
             {
-                "heading": "Încearcă cele mai bune servicii de frumusețe",
+                "heading": "Salon de frumusețe în Chișinău, Botanica",
                 "text": "Oferim o gamă completă de servicii de coafură pentru bărbați și femei, îngrijire pentru sprâncene și gene, servicii de machiaj și stilist. Încredințează-ți frumusețea profesioniștilor care chiar se preocupă de stilul și aspectul tău!"
             },
             {
@@ -91,14 +91,166 @@
         },
         "sidebar": {
             "address": "Adresă",
-            "addressText": "Chișinău, bd. Cuza Vodă 41",
+            "addressText": "bd. Cuza Vodă 41, sectorul Botanica, Chișinău",
             "phone": "Telefon",
             "email": "Email",
             "workingHours": {
-                "heading": "Program",
-                "l1": "Luni-Sâmbătă: 8:00 - 20:00",
-                "l2": "Duminică: 9:00 - 17:00"
+                "heading": "Program"
             }
         }
-    }
+    },
+    "prices": "Prețuri",
+    "homeTitle": "Salon de frumusețe în Chișinău, Botanica",
+    "addressFull": "bd. Cuza Vodă 41, sectorul Botanica, Chișinău",
+    "hours": {
+        "monSat": "Luni–Sâmbătă",
+        "sun": "Duminică"
+    },
+    "hero": {
+        "address": "Adresă",
+        "hoursToday": "Azi",
+        "closedToday": "Azi închis",
+        "prices": "Prețuri",
+        "pricesFrom": "de la {price} lei",
+        "seePrices": "Vezi lista de prețuri",
+        "rating": "{value} ★ · {count} recenzii Google",
+        "reviewsLink": "Recenziile noastre pe Google",
+        "call": "Sună acum"
+    },
+    "booking": {
+        "heading": "Programare online",
+        "intro": "Alege serviciul, ziua și ora dorită. Mesajul se deschide gata completat în WhatsApp sau Viber; îl trimiți, iar noi îți confirmăm ora cât mai repede.",
+        "service": "Serviciu",
+        "chooseService": "Alege serviciul",
+        "date": "Data dorită",
+        "time": "Ora dorită",
+        "chooseTime": "Alege ora",
+        "name": "Nume",
+        "phone": "Telefon (opțional)",
+        "note": "Mențiuni (opțional)",
+        "sendWhatsapp": "Trimite pe WhatsApp",
+        "sendViber": "Trimite pe Viber",
+        "orCall": "Preferi să suni? {phone}",
+        "closedDay": "În această zi salonul este închis.",
+        "message": "Bună ziua! Aș dori o programare.\nServiciu: {service}\nData: {date}\nOra: {time}\nNume: {name}",
+        "messagePhone": "Telefon: {phone}",
+        "messageNote": "Mențiuni: {note}"
+    },
+    "servicePage": {
+        "pricesHeading": "Prețuri",
+        "pricesNote": "Prețul final depinde de complexitate și se confirmă la programare.",
+        "bookCta": "Programează-te",
+        "otherServices": "Alte servicii la Beauty Life",
+        "where": "Unde ne găsești"
+    },
+    "servicePages": {
+        "hair": {
+            "title": "Tuns și coafat în Chișinău, Botanica",
+            "metaDescription": "Tuns, coafat și vopsit pentru femei și bărbați la Beauty Life Salon, bd. Cuza Vodă 41, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Tuns și coafat în Chișinău",
+            "intro": [
+                "Stiliștii Beauty Life te ajută să alegi tunsoarea și coafura potrivite formei feței și stilului tău de viață: tuns pentru femei și bărbați, coafuri de zi și de ocazie, vopsit și îngrijire a părului.",
+                "Ne găsești pe Botanica, la bd. Cuza Vodă 41. Lucrăm zilnic, inclusiv duminica."
+            ]
+        },
+        "makeup": {
+            "title": "Machiaj profesional în Chișinău, Botanica",
+            "metaDescription": "Machiaj de zi, de seară și de ocazie, sprâncene și gene la Beauty Life Salon, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Machiaj profesional în Chișinău",
+            "intro": [
+                "Machiaj de zi, de seară sau pentru evenimente speciale, realizat cu produse profesionale. Ne ocupăm și de sprâncene și gene, ca imaginea să fie completă.",
+                "Salonul este pe Botanica, la bd. Cuza Vodă 41, aproape de casă pentru cei din sector."
+            ]
+        },
+        "nails": {
+            "title": "Manichiură și pedichiură în Chișinău, Botanica",
+            "metaDescription": "Manichiură clasică și cu gel-lac, pedichiură la Beauty Life Salon, bd. Cuza Vodă 41, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Manichiură și pedichiură în Chișinău",
+            "intro": [
+                "Manichiură clasică, manichiură cu gel-lac și pedichiură, cu instrumente sterilizate și materiale de calitate. Alegem împreună forma și culoarea potrivite.",
+                "Vino la noi pe Botanica, bd. Cuza Vodă 41. Programează-te online pentru ora care îți convine."
+            ]
+        },
+        "skin": {
+            "title": "Cosmetolog în Chișinău, Botanica: îngrijirea feței",
+            "metaDescription": "Curățare facială și tratamente de îngrijire a pielii cu cosmetolog la Beauty Life Salon, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Cosmetolog în Chișinău: îngrijirea pielii",
+            "intro": [
+                "Cosmetologul nostru evaluează tipul pielii și recomandă procedura potrivită: curățare facială, hidratare și tratamente de îngrijire pentru un ten sănătos.",
+                "Cabinetul de cosmetologie se află în salonul Beauty Life de pe Botanica, bd. Cuza Vodă 41."
+            ]
+        },
+        "body": {
+            "title": "Îngrijire corporală în Chișinău, Botanica",
+            "metaDescription": "Proceduri de îngrijire corporală și împachetări la Beauty Life Salon, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Îngrijire corporală în Chișinău",
+            "intro": [
+                "Proceduri de îngrijire corporală care hidratează pielea, o tonifică și te ajută să te relaxezi după o săptămână aglomerată.",
+                "Te așteptăm pe Botanica, la bd. Cuza Vodă 41, în fiecare zi a săptămânii."
+            ]
+        },
+        "massage": {
+            "title": "Masaj în Chișinău, Botanica: clasic și de relaxare",
+            "metaDescription": "Masaj clasic, masaj de spate și masaj de relaxare la Beauty Life Salon, bd. Cuza Vodă 41, Botanica, Chișinău. Vezi prețurile și programează-te online.",
+            "h1": "Masaj în Chișinău",
+            "intro": [
+                "Masaj clasic, masaj de spate și masaj de relaxare care elimină tensiunea musculară și oboseala. Ședința se adaptează nevoilor tale.",
+                "Salonul se află pe Botanica, bd. Cuza Vodă 41. Programează-te online pentru ziua și ora dorite."
+            ]
+        }
+    },
+    "serviceFaq": {
+        "heading": "Întrebări frecvente",
+        "items": [
+            {
+                "q": "Unde se află salonul?",
+                "a": "Beauty Life Salon se află în Chișinău, sectorul Botanica, bd. Cuza Vodă 41."
+            },
+            {
+                "q": "Cum mă programez la {service}?",
+                "a": "Completează formularul de programare de pe această pagină și trimite-l pe WhatsApp sau Viber, sau sună-ne la 022 560 506."
+            },
+            {
+                "q": "Cât costă?",
+                "a": "Prețurile de pornire sunt în tabelul de mai sus. Prețul final depinde de complexitate și ți-l confirmăm la programare."
+            }
+        ]
+    },
+    "priceItems": {
+        "haircutWomen": "Tuns pentru femei",
+        "haircutMen": "Tuns pentru bărbați",
+        "styling": "Coafat",
+        "coloring": "Vopsit",
+        "makeupDay": "Machiaj de zi",
+        "makeupEvening": "Machiaj de seară",
+        "brows": "Corecția sprâncenelor",
+        "lashes": "Laminarea genelor",
+        "manicure": "Manichiură clasică",
+        "manicureGel": "Manichiură cu gel-lac",
+        "pedicure": "Pedichiură",
+        "facialCleansing": "Curățare facială",
+        "facialCare": "Tratament de îngrijire a feței",
+        "bodyWrap": "Împachetare corporală",
+        "bodyCare": "Îngrijire corporală",
+        "massageClassic": "Masaj clasic",
+        "massageBack": "Masaj de spate",
+        "massageRelax": "Masaj de relaxare"
+    },
+    "pricesPage": {
+        "title": "Prețuri salon de frumusețe Chișinău",
+        "metaDescription": "Lista de prețuri Beauty Life Salon, Botanica, Chișinău: tuns și coafat, machiaj, manichiură, cosmetologie, îngrijire corporală și masaj.",
+        "h1": "Prețuri",
+        "intro": "Prețurile de pornire pentru serviciile Beauty Life Salon din Chișinău, Botanica. Prețul final depinde de complexitate și se confirmă la programare.",
+        "service": "Serviciu",
+        "price": "Preț",
+        "from": "de la {price} lei",
+        "onRequest": "la cerere",
+        "more": "Detalii despre serviciu"
+    },
+    "notFound": {
+        "title": "Pagina nu a fost găsită",
+        "text": "Pagina căutată nu există sau a fost mutată.",
+        "home": "Înapoi la pagina principală"
+    },
+    "reviewCta": "Lasă-ne o recenzie pe Google"
 }
