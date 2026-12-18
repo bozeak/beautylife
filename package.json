@@ -19,7 +19,7 @@
     "nuxt": "^3.17.3",
     "swiper": "^11.2.6",
     "vue": "^3.5.48",
-    "vue-router": "^4.5.1"
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
     "@dargmuesli/nuxt-cookie-control": "^9.0.3",
