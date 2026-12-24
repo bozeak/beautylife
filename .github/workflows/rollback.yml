@@ -40,7 +40,7 @@ jobs:
       REQUESTED: ${{ inputs.release }}
       BASE_URL: ${{ inputs.environment == 'production' && 'https://beautylife.md' || 'https://staging.beautylife.md' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Check configuration
         env:
