@@ -36,7 +36,7 @@ jobs:
       release_id: ${{ steps.vars.outputs.release_id }}
       tag: ${{ steps.vars.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # tags, to number today's release
 
@@ -73,9 +73,9 @@ jobs:
       RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -123,7 +123,7 @@ jobs:
       - name: Verify the build
         run: npm run verify
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site-${{ needs.prepare.outputs.release_id }}
           path: .output/public
@@ -145,7 +145,7 @@ jobs:
       BASE_URL: ${{ needs.prepare.outputs.base_url }}
       RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Is deployment configured for this environment?
         id: check
@@ -162,7 +162,7 @@ jobs:
             echo "::notice::Build verified, but nothing was deployed: the '$DEPLOY_ENV' environment has no DEPLOY_HOST / DEPLOY_USER / DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS secrets yet (see docs/DEPLOYMENT.md)."
           fi
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: steps.check.outputs.enabled == 'true'
         with:
           name: site-${{ needs.prepare.outputs.release_id }}
@@ -235,7 +235,7 @@ jobs:
     permissions:
       contents: write # create the tag and the GitHub Release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
